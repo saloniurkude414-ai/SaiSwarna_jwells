@@ -1,0 +1,36 @@
+{
+  "name": "saiswarna-jewellers",
+  "version": "1.0.0",
+  "description": "SaiSwarna Jewellers — Exclusive 22K & 18K BIS Hallmarked Gold Jewellery Showroom, Blog & Admin CMS",
+  "main": "server.js",
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/styles/input.css -o ./public/css/styles.css --minify",
+    "watch:css": "tailwindcss -i ./src/styles/input.css -o ./public/css/styles.css --watch",
+    "build": "npm run build:css",
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "compression": "^1.7.5",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "sql.js": "^1.12.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6",
+    "tailwindcss": "^3.4.17"
+  },
+  "keywords": [
+    "gold jewellery",
+    "indian gold jewellery",
+    "22k gold",
+    "bis hallmarked gold",
+    "saiswarna jewellers"
+  ],
+  "license": "UNLICENSED"
+}

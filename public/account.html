@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <!--SEO_META-->
+</head>
+<body class="bg-ivory text-ink antialiased min-h-screen flex flex-col">
+  <div id="site-header"></div>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div id="acc-loading" class="card-luxury p-10 text-center text-ink-muted">Loading your account...</div>
+
+    <div id="acc-content" class="hidden space-y-8">
+      <div class="maroon-damask text-ivory p-8 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-gold-400/35">
+        <div>
+          <p class="text-[10.5px] uppercase tracking-[0.24em] text-gold-300">Valued Patron</p>
+          <h1 class="font-display text-4xl text-ivory mt-1">Namaste, <span id="acc-user-name">Patron</span></h1>
+          <p class="text-xs text-ivory/75 mt-1" id="acc-user-email"></p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a id="acc-admin-link" href="/admin" class="hidden btn-gold !py-2 !px-4 !text-[11px]">Admin Dashboard</a>
+          <a href="/collections" class="btn-outline-gold !py-2 !px-4 !text-[11px]">Browse Gold</a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Profile Form -->
+        <div class="lg:col-span-5 card-luxury p-6 bg-ivory-pure h-fit">
+          <h2 class="font-display text-2xl text-maroon-900 font-semibold mb-4">Profile Details</h2>
+          <form id="acc-profile-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Full Name</label>
+              <input id="acc-name-input" type="text" required class="input-royal" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Phone Number</label>
+              <input id="acc-phone-input" type="tel" class="input-royal" />
+            </div>
+            <button type="submit" class="btn-maroon w-full">Save Profile</button>
+          </form>
+        </div>
+
+        <!-- Enquiry History -->
+        <div class="lg:col-span-7 card-luxury p-6 bg-ivory-pure">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-display text-2xl text-maroon-900 font-semibold">My Gold Enquiries</h2>
+            <button type="button" id="acc-new-enq" class="text-xs uppercase tracking-[0.14em] font-semibold text-gold-700 hover:text-maroon-800">+ New Enquiry</button>
+          </div>
+          <div id="acc-enquiries-list" class="space-y-3 text-sm"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="/js/common.js"></script>
+  <script>
+    (async () => {
+      await SaiSwarna.ready;
+      const { api, toast, escapeHtml, formatDate, getUser, openEnquiryModal } = SaiSwarna;
+      const user = getUser();
+      if (!user) {
+        window.location.href = '/login';
+        return;
+      }
+      document.getElementById('acc-loading').classList.add('hidden');
+      document.getElementById('acc-content').classList.remove('hidden');
+      document.getElementById('acc-user-name').textContent = user.name;
+      document.getElementById('acc-user-email').textContent = user.email;
+      document.getElementById('acc-name-input').value = user.name;
+      document.getElementById('acc-phone-input').value = user.phone || '';
+      if (user.role === 'admin') document.getElementById('acc-admin-link').classList.remove('hidden');
+
+      document.getElementById('acc-new-enq').addEventListener('click', () => openEnquiryModal());
+
+      document.getElementById('acc-profile-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const res = await api('/api/auth/profile', {
+            method: 'PUT',
+            body: {
+              name: document.getElementById('acc-name-input').value.trim(),
+              phone: document.getElementById('acc-phone-input').value.trim()
+            }
+          });
+          document.getElementById('acc-user-name').textContent = res.user.name;
+          toast(res.message);
+        } catch (err) {
+          toast(err.message, 'error');
+        }
+      });
+
+      const listEl = document.getElementById('acc-enquiries-list');
+      try {
+        const { enquiries } = await api('/api/enquiries/my');
+        if (!enquiries.length) {
+          listEl.innerHTML = '<p class="text-xs text-ink-muted py-6 text-center">You have not submitted any gold jewellery enquiries yet.</p>';
+        } else {
+          const statusStyle = {
+            new: 'bg-amber-100 text-amber-900',
+            in_progress: 'bg-blue-100 text-blue-900',
+            resolved: 'bg-emerald-100 text-emerald-900',
+            closed: 'bg-stone-200 text-stone-700'
+          };
+          listEl.innerHTML = enquiries
+            .map(
+              (eq) => `
+              <div class="p-4 border border-ivory-border rounded-sm bg-ivory/60 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <strong class="text-maroon-900 text-sm">${escapeHtml(eq.subject)}</strong>
+                  <span class="px-2 py-0.5 text-[10px] uppercase tracking-wider font-semibold rounded-sm ${statusStyle[eq.status] || 'bg-stone-100'}">${escapeHtml(eq.status.replace('_', ' '))}</span>
+                </div>
+                ${eq.product_name ? `<p class="text-xs text-gold-800 font-medium">Piece: ${escapeHtml(eq.product_name)}</p>` : ''}
+                <p class="text-xs text-ink-muted leading-relaxed">${escapeHtml(eq.message)}</p>
+                <p class="text-[10.5px] text-ink-soft">${escapeHtml(formatDate(eq.created_at))}</p>
+              </div>
+            `
+            )
+            .join('');
+        }
+      } catch (err) {
+        listEl.innerHTML = `<p class="text-xs text-red-800">${escapeHtml(err.message)}</p>`;
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 86" width="380" height="86" fill="none" role="img" aria-label="SaiSwarna Jewellers">
+  <defs>
+    <linearGradient id="wlGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6E3B4"/>
+      <stop offset="50%" stop-color="#C89B3C"/>
+      <stop offset="100%" stop-color="#9A7222"/>
+    </linearGradient>
+    <radialGradient id="wlHalo" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#58121D"/>
+      <stop offset="100%" stop-color="#28050A"/>
+    </radialGradient>
+  </defs>
+  <!-- Emblem -->
+  <g transform="translate(4, 3)">
+    <circle cx="40" cy="40" r="37" fill="url(#wlHalo)" stroke="url(#wlGold)" stroke-width="2"/>
+    <circle cx="40" cy="40" r="33" stroke="url(#wlGold)" stroke-width="0.7" stroke-dasharray="2 2" opacity="0.8"/>
+    <path d="M40 15 C46 25, 48 36, 40 46 C32 36, 34 25, 40 15 Z" fill="url(#wlGold)"/>
+    <path d="M40 46 C31 39, 25 31, 26 21 C33 25, 38 34, 40 46 Z" fill="#D5A847"/>
+    <path d="M40 46 C49 39, 55 31, 54 21 C47 25, 42 34, 40 46 Z" fill="#D5A847"/>
+    <path d="M40 48 C27 46, 17 39, 16 31 C25 32, 33 37, 40 48 Z" fill="url(#wlGold)"/>
+    <path d="M40 48 C53 46, 63 39, 64 31 C55 32, 47 37, 40 48 Z" fill="url(#wlGold)"/>
+    <path d="M23 55 Q40 65 57 55" stroke="url(#wlGold)" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="32" cy="62" r="1.6" fill="#E8CD84"/>
+    <circle cx="40" cy="65" r="2.1" fill="#F6E3B4"/>
+    <circle cx="48" cy="62" r="1.6" fill="#E8CD84"/>
+    <circle cx="40" cy="34" r="1.4" fill="#32070E"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="98" y="47" font-family="Georgia, 'Cormorant Garamond', 'Playfair Display', serif" font-size="34" font-weight="600" letter-spacing="2.5" fill="url(#wlGold)">SaiSwarna</text>
+  <line x1="98" y1="56" x2="296" y2="56" stroke="url(#wlGold)" stroke-width="0.9" opacity="0.65"/>
+  <text x="99" y="71" font-family="system-ui, 'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="500" letter-spacing="6.5" fill="#E8CD84">JEWELLERS</text>
+</svg>

@@ -1,0 +1,302 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #FAF6EE;
+    color: #2A1F1A;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #FAF6EE;
+  }
+
+  h1, h2, h3, .font-royal {
+    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  }
+
+  ::selection {
+    background-color: #C89B3C;
+    color: #24050A;
+  }
+}
+
+/* Custom royal gold shimmer & ornate dividers */
+.text-gold-gradient {
+  background: linear-gradient(125deg, #F6E3B4 0%, #D9B154 45%, #A67A21 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gold-dark {
+  background: linear-gradient(125deg, #8F6818 0%, #C89B3C 50%, #7E5A17 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn-gold {
+  @apply inline-flex items-center justify-center gap-2 rounded-sm px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-maroon-950 transition-all duration-300;
+  background: linear-gradient(135deg, #F2DC9B 0%, #C89B3C 52%, #A67A21 100%);
+  box-shadow: 0 10px 26px -10px rgba(200, 155, 60, 0.55);
+}
+
+.btn-gold:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px -12px rgba(200, 155, 60, 0.72);
+  filter: brightness(1.06);
+}
+
+.btn-maroon {
+  @apply inline-flex items-center justify-center gap-2 rounded-sm bg-maroon-800 px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-gold-200 border border-gold-500/40 transition-all duration-300;
+}
+
+.btn-maroon:hover {
+  @apply bg-maroon-900 text-gold-100 border-gold-400;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -12px rgba(50, 7, 14, 0.45);
+}
+
+.btn-outline-gold {
+  @apply inline-flex items-center justify-center gap-2 rounded-sm border border-gold-400/70 px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-gold-200 transition-all duration-300 hover:bg-gold-500/15 hover:border-gold-300 hover:text-gold-100;
+}
+
+.btn-outline-maroon {
+  @apply inline-flex items-center justify-center gap-2 rounded-sm border border-maroon-800/35 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-maroon-800 transition-all duration-300 hover:bg-maroon-800 hover:text-gold-100;
+}
+
+.royal-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+.royal-divider::before,
+.royal-divider::after {
+  content: '';
+  height: 1px;
+  width: 68px;
+  background: linear-gradient(90deg, transparent, #C89B3C, transparent);
+}
+
+.lotus-pattern {
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(200, 155, 60, 0.08) 0%, transparent 48%),
+    radial-gradient(circle at 80% 80%, rgba(74, 14, 23, 0.06) 0%, transparent 45%);
+}
+
+.maroon-damask {
+  background-color: #32070E;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(200, 155, 60, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 82% 76%, rgba(125, 30, 44, 0.42) 0%, transparent 50%),
+    repeating-linear-gradient(45deg, rgba(200, 155, 60, 0.025) 0, rgba(200, 155, 60, 0.025) 1px, transparent 1px, transparent 22px);
+}
+
+.card-luxury {
+  @apply bg-ivory-pure border border-ivory-border rounded-sm transition-all duration-500;
+  box-shadow: 0 6px 24px -14px rgba(42, 31, 26, 0.14);
+}
+
+.card-luxury:hover {
+  @apply border-gold-400/75;
+  transform: translateY(-5px);
+  box-shadow: 0 22px 44px -20px rgba(50, 7, 14, 0.22);
+}
+
+.image-zoom-wrap {
+  @apply overflow-hidden relative bg-ivory-warm;
+}
+
+.image-zoom-wrap img {
+  @apply transition-transform duration-700 ease-out;
+}
+
+.group:hover .image-zoom-wrap img,
+.card-luxury:hover .image-zoom-wrap img {
+  transform: scale(1.07);
+}
+
+/* Subtle Royal Gold Shimmer Sweep */
+.gold-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.gold-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-110%) skewX(-18deg);
+  background: linear-gradient(90deg, transparent 0%, rgba(246, 227, 180, 0.24) 48%, rgba(200, 155, 60, 0.14) 60%, transparent 100%);
+  pointer-events: none;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gold-shimmer:hover::after {
+  transform: translateX(120%) skewX(-18deg);
+}
+
+/* Product Detail Hover-Pan Zoom Stage */
+.zoom-stage {
+  position: relative;
+  overflow: hidden;
+  cursor: zoom-in;
+  background-color: #FAF6EE;
+}
+
+.zoom-stage img {
+  transition: transform 0.35s ease-out;
+  transform-origin: center center;
+}
+
+.zoom-stage.is-zoomed {
+  cursor: zoom-out;
+}
+
+.zoom-stage.is-zoomed img {
+  transform: scale(2.05);
+}
+
+/* Animated Gold Border Glow on Editorial Frames */
+.frame-royal {
+  position: relative;
+  padding: 10px;
+  border: 1px solid rgba(200, 155, 60, 0.45);
+  background: linear-gradient(145deg, rgba(255, 253, 248, 0.95), rgba(244, 237, 224, 0.8));
+}
+
+.frame-royal::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(200, 155, 60, 0.22);
+  pointer-events: none;
+}
+
+/* Subtle Floating Gold Button Shine */
+@keyframes goldPulse {
+  0%, 100% { box-shadow: 0 10px 26px -10px rgba(200, 155, 60, 0.55); }
+  50% { box-shadow: 0 14px 36px -8px rgba(232, 205, 132, 0.78); }
+}
+
+.btn-gold-luxe {
+  animation: goldPulse 4s ease-in-out infinite;
+}
+
+/* Scroll Reveal Animations */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 { transition-delay: 0.08s; }
+.reveal-delay-2 { transition-delay: 0.16s; }
+.reveal-delay-3 { transition-delay: 0.24s; }
+.reveal-delay-4 { transition-delay: 0.32s; }
+
+/* Subtle shimmer bar on active inputs */
+.input-royal {
+  @apply w-full rounded-sm border border-ivory-border bg-ivory-pure px-4 py-3 text-sm text-ink placeholder:text-ink-soft/75 transition-all duration-200 focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-400/25;
+}
+
+/* Rich Blog Article Prose */
+.blog-prose {
+  @apply text-ink leading-relaxed text-[1.05rem] space-y-5;
+}
+
+.blog-prose h2 {
+  @apply font-display text-3xl font-semibold text-maroon-800 pt-5 pb-1 border-b border-ivory-border;
+}
+
+.blog-prose h3 {
+  @apply font-display text-2xl font-semibold text-maroon-700 pt-3;
+}
+
+.blog-prose p {
+  @apply text-ink-muted leading-8;
+}
+
+.blog-prose ul {
+  @apply list-disc pl-6 space-y-2 text-ink-muted;
+}
+
+.blog-prose ol {
+  @apply list-decimal pl-6 space-y-2 text-ink-muted;
+}
+
+.blog-prose strong {
+  @apply text-maroon-900 font-semibold;
+}
+
+.blog-prose code {
+  @apply rounded bg-gold-100 px-1.5 py-0.5 text-sm font-semibold text-maroon-800;
+}
+
+/* Legal page prose */
+.legal-prose h2 {
+  @apply font-display text-2xl md:text-3xl font-semibold text-maroon-800 mt-8 mb-3 pb-2 border-b border-ivory-border;
+}
+
+.legal-prose p {
+  @apply text-sm md:text-[0.95rem] leading-7 text-ink-muted mb-3;
+}
+
+.legal-prose ul {
+  @apply list-disc pl-6 space-y-2 text-sm md:text-[0.95rem] leading-7 text-ink-muted mb-4;
+}
+
+/* Sticky nav blur */
+.header-glass {
+  background: rgba(50, 7, 14, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Hero subtle Ken Burns */
+@keyframes slowFloat {
+  0%, 100% { transform: scale(1.02) translateY(0px); }
+  50% { transform: scale(1.06) translateY(-6px); }
+}
+
+.animate-hero-zoom {
+  animation: slowFloat 18s ease-in-out infinite;
+}
+
+/* Smooth fade-in for modals */
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.animate-modal-in {
+  animation: modalIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F4EDE0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(#C89B3C, #7E5A17);
+  border-radius: 6px;
+}

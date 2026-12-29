@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Environment & Secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Persistent SQLite Database & Uploads
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/*.db.tmp
+data/*.sqlite
+data/*.sqlite3
+data/uploads/*
+!data/.gitkeep
+
+# Temporary & Logs
+*.log
+npm-debug.log*
+tmp/
+coverage/
+public/images/_*
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

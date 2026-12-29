@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <!--SEO_META-->
+</head>
+<body class="bg-ivory text-ink antialiased min-h-screen">
+  <!-- Admin Top Bar -->
+  <header class="sticky top-0 z-40 maroon-damask text-ivory border-b border-gold-500/35 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="/" class="flex items-center gap-2.5">
+          <img src="/assets/logo-mark.svg" alt="SaiSwarna Admin" class="w-9 h-9" width="36" height="36" />
+          <div class="leading-none">
+            <span class="font-display text-xl text-gold-gradient font-semibold tracking-wider">SaiSwarna</span>
+            <span class="block text-[9px] uppercase tracking-[0.28em] text-gold-200/80">Admin Console</span>
+          </div>
+        </a>
+      </div>
+      <div class="flex items-center gap-3 text-xs">
+        <a href="/" target="_blank" class="hidden sm:inline-flex items-center gap-1 text-gold-200 hover:text-gold-100 border border-gold-400/40 px-3 py-1.5 rounded-sm">View Website ↗</a>
+        <span id="adm-user-email" class="hidden md:inline text-ivory/75"></span>
+        <button type="button" id="adm-logout-btn" class="bg-gold-500 text-maroon-950 font-semibold px-3.5 py-1.5 rounded-sm uppercase tracking-wider text-[11px] hover:bg-gold-400 transition-colors">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="adm-guard" class="max-w-lg mx-auto my-20 card-luxury p-10 text-center space-y-3">
+    <p class="font-display text-3xl text-maroon-900">Verifying Admin Access...</p>
+    <p class="text-xs text-ink-muted">Protected showroom management console.</p>
+  </div>
+
+  <div id="adm-app" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Tabs -->
+    <nav class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-ivory-border" aria-label="Admin sections">
+      <button type="button" data-tab="overview" class="adm-tab px-4 py-2 text-xs uppercase tracking-[0.14em] font-semibold rounded-sm whitespace-nowrap">Overview</button>
+      <button type="button" data-tab="products" class="adm-tab px-4 py-2 text-xs uppercase tracking-[0.14em] font-semibold rounded-sm whitespace-nowrap">Gold Products</button>
+      <button type="button" data-tab="blogs" class="adm-tab px-4 py-2 text-xs uppercase tracking-[0.14em] font-semibold rounded-sm whitespace-nowrap">SEO Blogs</button>
+      <button type="button" data-tab="enquiries" class="adm-tab px-4 py-2 text-xs uppercase tracking-[0.14em] font-semibold rounded-sm whitespace-nowrap">Enquiries</button>
+      <button type="button" data-tab="users" class="adm-tab px-4 py-2 text-xs uppercase tracking-[0.14em] font-semibold rounded-sm whitespace-nowrap">Users</button>
+      <button type="button" data-tab="settings" class="adm-tab px-4 py-2 text-xs uppercase tracking-[0.14em] font-semibold rounded-sm whitespace-nowrap">Gold Rates &amp; Info</button>
+    </nav>
+
+    <!-- OVERVIEW PANEL -->
+    <section id="panel-overview" class="adm-panel space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="adm-kpi-grid"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 card-luxury p-6 bg-ivory-pure">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-display text-2xl text-maroon-900 font-semibold">Recent Enquiries</h2>
+            <button type="button" onclick="window.AdminSwitchTab('enquiries')" class="text-xs uppercase tracking-wider font-semibold text-gold-700 hover:text-maroon-800">Manage All →</button>
+          </div>
+          <div id="adm-recent-enquiries" class="space-y-3 text-sm"></div>
+        </div>
+        <div class="lg:col-span-5 card-luxury p-6 bg-ivory-pure">
+          <h2 class="font-display text-2xl text-maroon-900 font-semibold mb-4">Gold Catalog Breakdown</h2>
+          <div id="adm-cat-breakdown" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCTS PANEL -->
+    <section id="panel-products" class="adm-panel hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-3xl text-maroon-900 font-semibold">Manage Gold Products</h2>
+          <p class="text-xs text-ink-muted">Exclusively 22K / 18K / 24K gold necklaces, chains, earrings, bangles, rings, mangalsutra &amp; bridal jewellery.</p>
+        </div>
+        <button type="button" id="btn-add-product" class="btn-gold !py-2.5 !px-5">+ Add Gold Product</button>
+      </div>
+      <div class="card-luxury overflow-hidden bg-ivory-pure">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-ivory-warm text-maroon-900 text-[11px] uppercase tracking-[0.14em] border-b border-ivory-border">
+              <tr>
+                <th class="px-4 py-3">Ornament</th>
+                <th class="px-4 py-3">Category</th>
+                <th class="px-4 py-3">Purity / Weight</th>
+                <th class="px-4 py-3">Est. Price</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adm-products-tbody" class="divide-y divide-ivory-border"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOGS PANEL -->
+    <section id="panel-blogs" class="adm-panel hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-3xl text-maroon-900 font-semibold">Manage SEO Blogs</h2>
+          <p class="text-xs text-ink-muted">Published articles automatically populate <code>/sitemap.xml</code> with BlogPosting structured data.</p>
+        </div>
+        <button type="button" id="btn-add-blog" class="btn-gold !py-2.5 !px-5">+ Write New Blog</button>
+      </div>
+      <div class="card-luxury overflow-hidden bg-ivory-pure">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-ivory-warm text-maroon-900 text-[11px] uppercase tracking-[0.14em] border-b border-ivory-border">
+              <tr>
+                <th class="px-4 py-3">Title</th>
+                <th class="px-4 py-3">Category</th>
+                <th class="px-4 py-3">Author</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adm-blogs-tbody" class="divide-y divide-ivory-border"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENQUIRIES PANEL -->
+    <section id="panel-enquiries" class="adm-panel hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-3xl text-maroon-900 font-semibold">Customer Enquiries</h2>
+          <p class="text-xs text-ink-muted">Track showroom appointment requests, bridal consultations, and gold weight questions.</p>
+        </div>
+        <select id="adm-enq-filter" class="input-royal !w-auto !py-2 text-xs">
+          <option value="all">All Statuses</option>
+          <option value="new">New</option>
+          <option value="in_progress">In Progress</option>
+          <option value="resolved">Resolved</option>
+          <option value="closed">Closed</option>
+        </select>
+      </div>
+      <div id="adm-enquiries-list" class="space-y-4"></div>
+    </section>
+
+    <!-- USERS PANEL -->
+    <section id="panel-users" class="adm-panel hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-3xl text-maroon-900 font-semibold">Registered Users</h2>
+          <p class="text-xs text-ink-muted">Manage patron accounts, roles, and access status.</p>
+        </div>
+        <button type="button" id="btn-add-user" class="btn-gold !py-2.5 !px-5">+ Add User</button>
+      </div>
+      <div class="card-luxury overflow-hidden bg-ivory-pure">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-ivory-warm text-maroon-900 text-[11px] uppercase tracking-[0.14em] border-b border-ivory-border">
+              <tr>
+                <th class="px-4 py-3">User</th>
+                <th class="px-4 py-3">Phone</th>
+                <th class="px-4 py-3">Role</th>
+                <th class="px-4 py-3">Enquiries</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adm-users-tbody" class="divide-y divide-ivory-border"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS PANEL -->
+    <section id="panel-settings" class="adm-panel hidden space-y-5">
+      <div class="card-luxury p-7 bg-ivory-pure max-w-3xl">
+        <h2 class="font-display text-3xl text-maroon-900 font-semibold mb-1">Daily Gold Rates &amp; Showroom Settings</h2>
+        <p class="text-xs text-ink-muted mb-6">Updates propagate immediately to the top gold rate ticker, footer, and Contact page.</p>
+        <form id="adm-settings-form" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">24K Gold (₹ / gram)</label>
+              <input id="set-rate-24k" type="number" min="100" required class="input-royal" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">22K (916) Gold (₹ / gram)</label>
+              <input id="set-rate-22k" type="number" min="100" required class="input-royal" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">18K Gold (₹ / gram)</label>
+              <input id="set-rate-18k" type="number" min="100" required class="input-royal" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Showroom Phone</label>
+              <input id="set-phone" type="text" class="input-royal" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Concierge Email</label>
+              <input id="set-email" type="email" class="input-royal" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Showroom Address</label>
+            <input id="set-address" type="text" class="input-royal" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Showroom Hours</label>
+            <input id="set-hours" type="text" class="input-royal" />
+          </div>
+          <button type="submit" class="btn-maroon">Save Gold Rates &amp; Settings</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- Generic Admin Modal Host -->
+  <div id="adm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-maroon-950/75 backdrop-blur-sm">
+    <div class="relative w-full max-w-2xl bg-ivory-pure border border-gold-400/60 rounded-sm shadow-royal p-6 sm:p-8 max-h-[92vh] overflow-y-auto animate-modal-in">
+      <button type="button" id="adm-modal-close" class="absolute top-4 right-4 text-ink-muted hover:text-maroon-900 text-xl leading-none">✕</button>
+      <div id="adm-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

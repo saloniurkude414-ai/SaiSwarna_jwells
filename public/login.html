@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <!--SEO_META-->
+</head>
+<body class="bg-ivory text-ink antialiased min-h-screen flex flex-col">
+  <div id="site-header"></div>
+
+  <main class="flex-1 flex items-center justify-center px-4 py-14 lotus-pattern">
+    <div class="w-full max-w-md card-luxury bg-ivory-pure p-7 sm:p-9 border-gold-400/50">
+      <div class="text-center mb-6">
+        <img src="/assets/logo-mark.svg" alt="SaiSwarna Jewellers Emblem" class="w-14 h-14 mx-auto mb-2" width="56" height="56" />
+        <h1 class="font-display text-3xl sm:text-4xl text-maroon-900 font-semibold">Welcome to SaiSwarna</h1>
+        <p class="text-xs text-ink-muted mt-1">Sign in to manage enquiries or access the showroom dashboard.</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="grid grid-cols-2 gap-1 bg-ivory-warm p-1 rounded-sm mb-6 border border-ivory-border">
+        <button type="button" id="tab-login" class="py-2 text-xs font-semibold uppercase tracking-[0.14em] rounded-sm transition-all">Sign In</button>
+        <button type="button" id="tab-register" class="py-2 text-xs font-semibold uppercase tracking-[0.14em] rounded-sm transition-all">Register</button>
+      </div>
+
+      <div id="auth-error" class="hidden mb-4 p-3 rounded-sm bg-red-50 border border-red-200 text-red-900 text-xs"></div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Email Address</label>
+          <input id="login-email" type="email" required autocomplete="email" class="input-royal" placeholder="you@example.com" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Password</label>
+          <input id="login-password" type="password" required autocomplete="current-password" class="input-royal" placeholder="Enter your password" />
+        </div>
+        <button type="submit" id="login-submit" class="btn-maroon w-full">Sign In</button>
+        <div class="rounded-sm bg-gold-50 border border-gold-300/60 p-3 text-[11px] text-maroon-900 space-y-0.5">
+          <p class="font-semibold uppercase tracking-wider text-[10px] text-gold-800">Secure Patron &amp; Admin Access</p>
+          <p>New visitors can switch to <strong>Register</strong> to create a customer account. Administrators sign in with their configured showroom credentials.</p>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Full Name *</label>
+          <input id="reg-name" type="text" required class="input-royal" placeholder="Your full name" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Email Address *</label>
+          <input id="reg-email" type="email" required class="input-royal" placeholder="you@example.com" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Phone Number</label>
+          <input id="reg-phone" type="tel" class="input-royal" placeholder="+91 98XXX XXXXX" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Password *</label>
+          <input id="reg-password" type="password" required minlength="6" class="input-royal" placeholder="Minimum 6 characters" />
+        </div>
+        <button type="submit" id="reg-submit" class="btn-gold w-full">Create Account</button>
+        <p class="text-[11px] text-center text-ink-soft">By registering, you accept our <a href="/terms" class="underline">Terms</a> &amp; <a href="/privacy" class="underline">Privacy Policy</a>.</p>
+      </form>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="/js/common.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

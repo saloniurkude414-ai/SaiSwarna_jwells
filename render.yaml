@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: saiswarna-jewellers
+    runtime: node
+    plan: starter
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: saiswarna-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DB_PATH
+        value: /var/data/saiswarna.db
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SITE_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        value: SaiSwarna Admin
+      - key: GOLD_RATE_24K
+        value: "8250"
+      - key: GOLD_RATE_22K
+        value: "7565"
+      - key: GOLD_RATE_18K
+        value: "6190"

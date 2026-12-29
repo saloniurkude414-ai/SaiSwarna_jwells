@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <defs>
+    <radialGradient id="fbBg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#58121E"/>
+      <stop offset="100%" stop-color="#24050A"/>
+    </radialGradient>
+    <linearGradient id="fbGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6E3B4"/>
+      <stop offset="50%" stop-color="#C89B3C"/>
+      <stop offset="100%" stop-color="#8C6419"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#fbBg)"/>
+  <rect x="28" y="28" width="744" height="544" stroke="url(#fbGold)" stroke-width="1.5" opacity="0.45"/>
+  <rect x="38" y="38" width="724" height="524" stroke="url(#fbGold)" stroke-width="0.7" opacity="0.3"/>
+  <g transform="translate(320, 175)">
+    <circle cx="80" cy="80" r="68" stroke="url(#fbGold)" stroke-width="2" fill="none" opacity="0.85"/>
+    <circle cx="80" cy="80" r="60" stroke="url(#fbGold)" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.55"/>
+    <path d="M80 28 C93 48, 97 68, 80 86 C63 68, 67 48, 80 28 Z" fill="url(#fbGold)"/>
+    <path d="M80 86 C63 72, 48 56, 50 38 C64 46, 74 63, 80 86 Z" fill="#D5A847"/>
+    <path d="M80 86 C97 72, 112 56, 110 38 C96 46, 86 63, 80 86 Z" fill="#D5A847"/>
+    <path d="M80 89 C55 86, 35 73, 33 56 C50 58, 66 69, 80 89 Z" fill="url(#fbGold)"/>
+    <path d="M80 89 C105 86, 125 73, 127 56 C110 58, 94 69, 80 89 Z" fill="url(#fbGold)"/>
+    <path d="M46 104 Q80 124 114 104" stroke="url(#fbGold)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    <circle cx="80" cy="122" r="4" fill="#F6E3B4"/>
+  </g>
+  <text x="400" y="388" text-anchor="middle" font-family="Georgia, 'Cormorant Garamond', serif" font-size="38" font-weight="600" letter-spacing="4" fill="url(#fbGold)">SaiSwarna</text>
+  <text x="400" y="420" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" letter-spacing="8" fill="#E8CD84" opacity="0.85">PURE 22K GOLD JEWELLERY</text>
+</svg>

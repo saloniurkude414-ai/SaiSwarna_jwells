@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <!--SEO_META-->
+</head>
+<body class="bg-ivory text-ink antialiased">
+  <div id="site-header"></div>
+
+  <main>
+    <!-- Header Banner -->
+    <section class="maroon-damask text-ivory py-16 border-b border-gold-500/30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
+        <p class="text-[11px] uppercase tracking-[0.28em] text-gold-300 font-semibold">Exclusively BIS Hallmarked Gold</p>
+        <h1 id="col-page-title" class="font-display text-5xl sm:text-6xl font-semibold">Our Gold Collections</h1>
+        <div class="royal-divider my-2"><span class="text-gold-400">✦</span></div>
+        <p id="col-page-subtitle" class="text-sm sm:text-base text-ivory/80 max-w-2xl mx-auto">Browse pure 22K and 18K yellow gold necklaces, chains, earrings, bangles, rings, mangalsutras, and royal bridal suites.</p>
+      </div>
+    </section>
+
+    <!-- Search & Filter Bar -->
+    <section class="bg-ivory-pure border-b border-ivory-border sticky top-20 z-30 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4">
+        <div class="flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
+          <!-- Search -->
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-4 h-4 text-ink-soft absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/>
+            </svg>
+            <input id="col-search" type="search" placeholder="Search gold necklaces, kasu, jhumkas, SKU..." class="input-royal !pl-10 !py-2.5" aria-label="Search gold jewellery" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select id="col-purity" class="input-royal !w-auto !py-2.5 text-xs" aria-label="Filter by purity">
+              <option value="all">All Purities</option>
+              <option value="22K (916)">22K (916) Gold</option>
+              <option value="18K (750)">18K (750) Gold</option>
+              <option value="24K (999)">24K (999) Gold</option>
+            </select>
+            <select id="col-sort" class="input-royal !w-auto !py-2.5 text-xs" aria-label="Sort gold products">
+              <option value="featured">Sort: Featured</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="weight_desc">Gold Weight: High to Low</option>
+              <option value="weight_asc">Gold Weight: Low to High</option>
+              <option value="newest">Newest Arrivals</option>
+            </select>
+            <button type="button" id="col-reset-btn" class="text-[11px] uppercase tracking-[0.14em] text-maroon-800 hover:text-gold-700 px-2 py-2 font-semibold">Reset</button>
+          </div>
+        </div>
+
+        <!-- Category Chips -->
+        <div id="col-category-chips" class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button type="button" data-cat="all" class="cat-chip px-4 py-1.5 rounded-sm text-[11px] uppercase tracking-[0.14em] font-semibold border whitespace-nowrap transition-all">All Gold</button>
+          <button type="button" data-cat="necklaces" class="cat-chip px-4 py-1.5 rounded-sm text-[11px] uppercase tracking-[0.14em] font-semibold border whitespace-nowrap transition-all">Necklaces</button>
+          <button type="button" data-cat="chains" class="cat-chip px-4 py-1.5 rounded-sm text-[11px] uppercase tracking-[0.14em] font-semibold border whitespace-nowrap transition-all">Chains</button>
+          <button type="button" data-cat="earrings" class="cat-chip px-4 py-1.5 rounded-sm text-[11px] uppercase tracking-[0.14em] font-semibold border whitespace-nowrap transition-all">Earrings</button>
+          <button type="button" data-cat="bangles" class="cat-chip px-4 py-1.5 rounded-sm text-[11px] uppercase tracking-[0.14em] font-semibold border whitespace-nowrap transition-all">Bangles</button>
+          <button type="button" data-cat="rings" class="cat-chip px-4 py-1.5 rounded-sm text-[11px] uppercase tracking-[0.14em] font-semibold border whitespace-nowrap transition-all">Rings</button>
+          <button type="button" data-cat="mangalsutra" class="cat-chip px-4 py-1.5 rounded-sm text-[11px] uppercase tracking-[0.14em] font-semibold border whitespace-nowrap transition-all">Mangalsutra</button>
+          <button type="button" data-cat="bridal" class="cat-chip px-4 py-1.5 rounded-sm text-[11px] uppercase tracking-[0.14em] font-semibold border whitespace-nowrap transition-all">Bridal</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Grid -->
+    <section class="py-12 lg:py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between mb-6 text-xs text-ink-muted">
+          <p id="col-count-label">Showing gold jewellery...</p>
+          <p class="hidden sm:block text-gold-800">Note: Prices shown are indicative estimates based on prevailing 22K gold rates.</p>
+        </div>
+
+        <div id="col-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+
+        <div id="col-empty-state" class="hidden card-luxury p-12 text-center space-y-3 max-w-lg mx-auto my-8">
+          <p class="font-display text-3xl text-maroon-800">No Gold Pieces Match</p>
+          <p class="text-sm text-ink-muted">Try adjusting your search keywords or selecting another gold jewellery category.</p>
+          <button type="button" id="col-empty-reset" class="btn-maroon !py-2.5 !px-5">View All Gold Jewellery</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="/js/common.js"></script>
+  <script src="/js/collections.js"></script>
+</body>
+</html>

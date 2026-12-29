@@ -35,14 +35,23 @@ function ensureUniqueSlug(table, baseSlug, excludeId = null) {
 router.get('/stats', (_req, res) => {
   const products = db.get(`SELECT COUNT(*) AS total FROM products`).total;
   const featuredProducts = db.get(`SELECT COUNT(*) AS total FROM products WHERE featured = 1`).total;
+  const inStockProducts = db.get(`SELECT COUNT(*) AS total FROM products WHERE in_stock = 1`).total;
   const blogs = db.get(`SELECT COUNT(*) AS total FROM blogs`).total;
   const publishedBlogs = db.get(`SELECT COUNT(*) AS total FROM blogs WHERE published = 1`).total;
   const users = db.get(`SELECT COUNT(*) AS total FROM users`).total;
+  const customers = db.get(`SELECT COUNT(*) AS total FROM users WHERE role = 'user'`).total;
   const enquiries = db.get(`SELECT COUNT(*) AS total FROM enquiries`).total;
   const newEnquiries = db.get(`SELECT COUNT(*) AS total FROM enquiries WHERE status = 'new'`).total;
+  const orders = db.get(`SELECT COUNT(*) AS total FROM orders`).total;
+  const pendingOrders = db.get(`SELECT COUNT(*) AS total FROM orders WHERE status = 'pending'`).total;
+  const orderValueRow = db.get(`SELECT COALESCE(SUM(total_estimate), 0) AS total FROM orders WHERE status != 'cancelled'`);
+  const orderValue = orderValueRow ? orderValueRow.total : 0;
 
   const recentEnquiries = db.all(
     `SELECT id, name, email, subject, product_name, status, created_at FROM enquiries ORDER BY id DESC LIMIT 5`
+  );
+  const recentOrders = db.all(
+    `SELECT id, order_number, customer_name, product_name, quantity, total_estimate, status, created_at FROM orders ORDER BY id DESC LIMIT 5`
   );
   const categoryBreakdown = db.all(
     `SELECT category, COUNT(*) AS count FROM products GROUP BY category ORDER BY count DESC`
@@ -55,13 +64,19 @@ router.get('/stats', (_req, res) => {
     stats: {
       products,
       featuredProducts,
+      inStockProducts,
       blogs,
       publishedBlogs,
       users,
+      customers,
       enquiries,
-      newEnquiries
+      newEnquiries,
+      orders,
+      pendingOrders,
+      orderValue
     },
     recentEnquiries,
+    recentOrders,
     categoryBreakdown,
     settings
   });
@@ -252,6 +267,111 @@ router.delete('/products/:id', (req, res) => {
   res.json({ message: 'Product deleted successfully.' });
 });
 
+// Quick inline Price & Stock update
+router.patch('/products/:id/quick', (req, res) => {
+  const id = Number(req.params.id);
+  const existing = db.get(`SELECT * FROM products WHERE id = ?`, [id]);
+  if (!existing) return res.status(404).json({ error: 'Product not found.' });
+
+  const price = req.body?.price_estimate !== undefined ? Number(req.body.price_estimate) : existing.price_estimate;
+  const inStock = req.body?.in_stock !== undefined ? (req.body.in_stock ? 1 : 0) : existing.in_stock;
+  if (!Number.isFinite(price) || price <= 0) {
+    return res.status(400).json({ error: 'Please enter a valid positive gold price estimate.' });
+  }
+
+  db.run(`UPDATE products SET price_estimate = ?, in_stock = ?, updated_at = datetime('now') WHERE id = ?`, [
+    Math.round(price),
+    inStock,
+    id
+  ]);
+
+  const product = db.get(`SELECT * FROM products WHERE id = ?`, [id]);
+  res.json({ message: 'Price & stock updated.', product });
+});
+
+/* ---------------- CUSTOMER ORDERS CRUD ---------------- */
+const ALLOWED_ORDER_STATUSES = ['pending', 'confirmed', 'crafting', 'ready', 'delivered', 'cancelled'];
+
+router.get('/orders', (req, res) => {
+  const status = cleanString(req.query.status, 30);
+  const orders = status && status !== 'all' && ALLOWED_ORDER_STATUSES.includes(status)
+    ? db.all(`SELECT * FROM orders WHERE status = ? ORDER BY id DESC`, [status])
+    : db.all(`SELECT * FROM orders ORDER BY id DESC`);
+  res.json({ orders });
+});
+
+router.post('/orders', (req, res) => {
+  const customerName = cleanString(req.body?.customer_name, 100);
+  const customerEmail = cleanString(req.body?.customer_email, 160).toLowerCase();
+  const customerPhone = cleanString(req.body?.customer_phone, 30);
+  const productId = req.body?.product_id ? Number(req.body.product_id) : null;
+  let productName = cleanString(req.body?.product_name, 180);
+  let purity = cleanString(req.body?.purity, 40) || '22K (916)';
+  const quantity = Math.min(Math.max(parseInt(req.body?.quantity, 10) || 1, 1), 50);
+  let weightGrams = Number(req.body?.weight_grams) || 0;
+  let totalEstimate = Number(req.body?.total_estimate) || 0;
+  const status = ALLOWED_ORDER_STATUSES.includes(req.body?.status) ? req.body.status : 'pending';
+  const shippingAddress = cleanString(req.body?.shipping_address, 400);
+  const notes = cleanString(req.body?.notes, 1000);
+
+  if (customerName.length < 2) return res.status(400).json({ error: 'Customer name is required.' });
+  if (!isValidEmail(customerEmail)) return res.status(400).json({ error: 'Valid customer email is required.' });
+
+  if (productId) {
+    const prod = db.get(`SELECT * FROM products WHERE id = ?`, [productId]);
+    if (prod) {
+      productName = prod.name;
+      purity = prod.purity;
+      if (!weightGrams) weightGrams = Math.round(prod.weight_grams * quantity * 100) / 100;
+      if (!totalEstimate) totalEstimate = Math.round(prod.price_estimate * quantity);
+    }
+  }
+  if (!productName) return res.status(400).json({ error: 'Please select or enter a jewellery item name.' });
+
+  const stamp = new Date().toISOString().slice(2, 10).replace(/-/g, '');
+  const orderNumber = `SS-${stamp}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+
+  const result = db.run(
+    `INSERT INTO orders (
+      order_number, customer_name, customer_email, customer_phone, product_id, product_name,
+      quantity, purity, weight_grams, total_estimate, status, shipping_address, notes
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      orderNumber, customerName, customerEmail, customerPhone, productId, productName,
+      quantity, purity, weightGrams, Math.round(totalEstimate), status, shippingAddress, notes
+    ]
+  );
+
+  const order = db.get(`SELECT * FROM orders WHERE id = ?`, [result.lastInsertRowid]);
+  res.status(201).json({ message: 'Customer order recorded.', order });
+});
+
+router.put('/orders/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const existing = db.get(`SELECT * FROM orders WHERE id = ?`, [id]);
+  if (!existing) return res.status(404).json({ error: 'Order not found.' });
+
+  const status = ALLOWED_ORDER_STATUSES.includes(req.body?.status) ? req.body.status : existing.status;
+  const notes = req.body?.notes !== undefined ? cleanString(req.body.notes, 1000) : existing.notes;
+  const shippingAddress = req.body?.shipping_address !== undefined ? cleanString(req.body.shipping_address, 400) : existing.shipping_address;
+  const totalEstimate = req.body?.total_estimate !== undefined ? Math.round(Number(req.body.total_estimate) || existing.total_estimate) : existing.total_estimate;
+
+  db.run(
+    `UPDATE orders SET status = ?, notes = ?, shipping_address = ?, total_estimate = ?, updated_at = datetime('now') WHERE id = ?`,
+    [status, notes, shippingAddress, totalEstimate, id]
+  );
+
+  const order = db.get(`SELECT * FROM orders WHERE id = ?`, [id]);
+  res.json({ message: 'Order updated successfully.', order });
+});
+
+router.delete('/orders/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const resInfo = db.run(`DELETE FROM orders WHERE id = ?`, [id]);
+  if (!resInfo.changes) return res.status(404).json({ error: 'Order not found.' });
+  res.json({ message: 'Order deleted successfully.' });
+});
+
 /* ---------------- BLOGS CRUD ---------------- */
 router.get('/blogs', (_req, res) => {
   const blogs = db.all(`SELECT * FROM blogs ORDER BY id DESC`);
@@ -335,7 +455,8 @@ router.delete('/blogs/:id', (req, res) => {
 router.get('/users', (_req, res) => {
   const users = db.all(
     `SELECT u.id, u.name, u.email, u.phone, u.role, u.is_active, u.created_at,
-            (SELECT COUNT(*) FROM enquiries e WHERE e.user_id = u.id OR LOWER(e.email) = LOWER(u.email)) AS enquiry_count
+            (SELECT COUNT(*) FROM enquiries e WHERE e.user_id = u.id OR LOWER(e.email) = LOWER(u.email)) AS enquiry_count,
+            (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id OR LOWER(o.customer_email) = LOWER(u.email)) AS order_count
      FROM users u
      ORDER BY u.id DESC`
   );
@@ -348,9 +469,14 @@ router.put('/users/:id', (req, res) => {
   if (!existing) return res.status(404).json({ error: 'User not found.' });
 
   const name = cleanString(req.body?.name, 100) || existing.name;
+  const email = req.body?.email !== undefined ? cleanString(req.body.email, 160).toLowerCase() : existing.email;
   const phone = req.body?.phone !== undefined ? cleanString(req.body.phone, 30) : existing.phone;
   const role = req.body?.role === 'admin' || req.body?.role === 'user' ? req.body.role : existing.role;
   const isActive = req.body?.is_active !== undefined ? (req.body.is_active ? 1 : 0) : existing.is_active;
+
+  if (!isValidEmail(email)) return res.status(400).json({ error: 'Please provide a valid email address.' });
+  const dupEmail = db.get(`SELECT id FROM users WHERE LOWER(email) = ? AND id != ?`, [email, id]);
+  if (dupEmail) return res.status(409).json({ error: 'Another user already uses that email address.' });
 
   // Prevent self-demotion or self-deactivation
   if (id === req.user.id && (role !== 'admin' || !isActive)) {
@@ -358,8 +484,8 @@ router.put('/users/:id', (req, res) => {
   }
 
   db.run(
-    `UPDATE users SET name = ?, phone = ?, role = ?, is_active = ?, updated_at = datetime('now') WHERE id = ?`,
-    [name, phone, role, isActive, id]
+    `UPDATE users SET name = ?, email = ?, phone = ?, role = ?, is_active = ?, updated_at = datetime('now') WHERE id = ?`,
+    [name, email, phone, role, isActive, id]
   );
 
   if (req.body?.password && String(req.body.password).length >= 6) {

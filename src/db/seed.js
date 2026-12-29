@@ -583,6 +583,75 @@ function seedDatabase() {
     });
   }
 
+  // 5b. Seed realistic sample gold customer orders only if table is empty
+  const orderCount = db.get(`SELECT COUNT(*) AS count FROM orders`).count;
+  if (orderCount === 0) {
+    const sampleOrders = [
+      {
+        order_number: 'SS-261220-A104',
+        customer_name: 'Kavita Deshpande',
+        customer_email: 'kavita.d@example.com',
+        customer_phone: '+91 98201 44512',
+        product_name: 'Maharani Royal Bridal Gold Set',
+        quantity: 1,
+        purity: '22K (916)',
+        weight_grams: 148.5,
+        total_estimate: 1278000,
+        status: 'confirmed',
+        shipping_address: 'Bandra West, Mumbai, Maharashtra',
+        notes: 'Private showroom pickup scheduled ahead of muhurtham.'
+      },
+      {
+        order_number: 'SS-261224-B209',
+        customer_name: 'Priya Sharma',
+        customer_email: 'priya.sharma@example.com',
+        customer_phone: '+91 98111 22334',
+        product_name: 'Padma Nakshi Bridal Kada Pair',
+        quantity: 1,
+        purity: '22K (916)',
+        weight_grams: 64.0,
+        total_estimate: 548000,
+        status: 'crafting',
+        shipping_address: 'Indiranagar, Bengaluru, Karnataka',
+        notes: 'Custom screw-clasp bangle size 2.6 requested.'
+      },
+      {
+        order_number: 'SS-261228-C317',
+        customer_name: 'Vikramaditya Rao',
+        customer_email: 'vikram.rao@example.com',
+        customer_phone: '+91 98450 77231',
+        product_name: 'Suvarna Mugappu Rope Chain',
+        quantity: 1,
+        purity: '22K (916)',
+        weight_grams: 28.5,
+        total_estimate: 238000,
+        status: 'pending',
+        shipping_address: 'Jubilee Hills, Hyderabad, Telangana',
+        notes: 'Confirming 22-inch chain availability and HUID certificate.'
+      }
+    ];
+
+    db.transaction(() => {
+      for (const o of sampleOrders) {
+        const prod = db.get(`SELECT id FROM products WHERE name = ?`, [o.product_name]);
+        const usr = db.get(`SELECT id FROM users WHERE LOWER(email) = ?`, [o.customer_email]);
+        db.run(
+          `INSERT INTO orders (
+            order_number, user_id, customer_name, customer_email, customer_phone,
+            product_id, product_name, quantity, purity, weight_grams, total_estimate,
+            status, shipping_address, notes
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            o.order_number, usr ? usr.id : null, o.customer_name, o.customer_email, o.customer_phone,
+            prod ? prod.id : null, o.product_name, o.quantity, o.purity, o.weight_grams,
+            o.total_estimate, o.status, o.shipping_address, o.notes
+          ],
+          { persist: false }
+        );
+      }
+    });
+  }
+
   // 6. Seed default settings (indicative gold rates & showroom info)
   const defaultSettings = {
     rate_24k: String(env.DEFAULT_GOLD_RATES.rate_24k),

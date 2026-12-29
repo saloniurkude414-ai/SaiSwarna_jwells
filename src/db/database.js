@@ -187,17 +187,46 @@ function createSchema() {
     );
   `);
 
+  db.run(`
+    CREATE TABLE IF NOT EXISTS orders (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      order_number TEXT NOT NULL UNIQUE,
+      user_id INTEGER,
+      customer_name TEXT NOT NULL,
+      customer_email TEXT NOT NULL,
+      customer_phone TEXT DEFAULT '',
+      product_id INTEGER,
+      product_name TEXT NOT NULL,
+      quantity INTEGER NOT NULL DEFAULT 1,
+      purity TEXT DEFAULT '22K (916)',
+      weight_grams REAL DEFAULT 0,
+      total_estimate REAL NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending', 'confirmed', 'crafting', 'ready', 'delivered', 'cancelled')),
+      shipping_address TEXT DEFAULT '',
+      notes TEXT DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+    );
+  `);
+
   db.run(`CREATE INDEX IF NOT EXISTS idx_products_category ON products(category);`);
   db.run(`CREATE INDEX IF NOT EXISTS idx_products_featured ON products(featured);`);
   db.run(`CREATE INDEX IF NOT EXISTS idx_blogs_published ON blogs(published);`);
   db.run(`CREATE INDEX IF NOT EXISTS idx_enquiries_status ON enquiries(status);`);
+  db.run(`CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);`);
   db.run(`CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);`);
 
-  // Safe migration for existing databases missing gallery_images column
+  // Safe migration for existing databases missing gallery_images or must_change_password columns
   try {
-    const cols = all(`PRAGMA table_info(products)`);
-    if (!cols.some((c) => c.name === 'gallery_images')) {
+    const prodCols = all(`PRAGMA table_info(products)`);
+    if (!prodCols.some((c) => c.name === 'gallery_images')) {
       db.run(`ALTER TABLE products ADD COLUMN gallery_images TEXT DEFAULT '[]';`);
+    }
+    const userCols = all(`PRAGMA table_info(users)`);
+    if (!userCols.some((c) => c.name === 'must_change_password')) {
+      db.run(`ALTER TABLE users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0;`);
     }
   } catch (_) {
     // Ignore if already migrated

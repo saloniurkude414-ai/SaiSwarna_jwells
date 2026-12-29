@@ -40,9 +40,9 @@ Open `http://localhost:3000`.
    - `ADMIN_EMAIL=<your-admin-email>`
    - `ADMIN_PASSWORD=<strong-admin-password>`
    - `ADMIN_NAME=SaiSwarna Admin`
-   - `GOLD_RATE_24K=8250` *(optional initial rate, editable from Admin Dashboard)*
-   - `GOLD_RATE_22K=7565` *(optional)*
-   - `GOLD_RATE_18K=6190` *(optional)*
+   - `GOLD_RATE_24K=8250` _(optional initial rate, editable from Admin Dashboard)_
+   - `GOLD_RATE_22K=7565` _(optional)_
+   - `GOLD_RATE_18K=6190` _(optional)_
 
 ## Key Routes
 

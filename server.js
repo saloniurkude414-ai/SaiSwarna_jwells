@@ -15,6 +15,7 @@ const authRoutes = require('./src/routes/auth');
 const productRoutes = require('./src/routes/products');
 const blogRoutes = require('./src/routes/blogs');
 const enquiryRoutes = require('./src/routes/enquiries');
+const orderRoutes = require('./src/routes/orders');
 const adminRoutes = require('./src/routes/admin');
 const pageRoutes = require('./src/utils/pages');
 
@@ -72,6 +73,7 @@ async function startServer() {
   app.use('/api/products', productRoutes);
   app.use('/api/blogs', blogRoutes);
   app.use('/api/enquiries', enquiryRoutes);
+  app.use('/api/orders', orderRoutes);
   app.use('/api/admin', adminRoutes);
 
   // Uploaded images stored on persistent disk

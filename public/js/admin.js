@@ -9,11 +9,7 @@
 
   const user = getUser();
   if (!user || user.role !== 'admin') {
-    guard.innerHTML = `
-      <p class="font-display text-3xl text-maroon-900">Administrator Access Required</p>
-      <p class="text-sm text-ink-muted">Please sign in with your SaiSwarna administrator credentials to continue.</p>
-      <a href="/login" class="btn-maroon inline-flex mt-3">Go to Admin Login</a>
-    `;
+    window.location.href = user ? '/admin/login?error=unauthorized' : '/admin/login';
     return;
   }
 
@@ -21,9 +17,18 @@
   appEl.classList.remove('hidden');
   document.getElementById('adm-user-email').textContent = user.email;
 
+  const tempBanner = document.getElementById('adm-temp-pw-banner');
+  if (user.must_change_password && tempBanner) {
+    tempBanner.classList.remove('hidden');
+    document.getElementById('adm-goto-pw-btn')?.addEventListener('click', () => {
+      switchTab('settings');
+      document.getElementById('pw-current')?.focus();
+    });
+  }
+
   document.getElementById('adm-logout-btn').addEventListener('click', async () => {
     await api('/api/auth/logout', { method: 'POST' });
-    window.location.href = '/login';
+    window.location.href = '/admin/login';
   });
 
   const openModal = (html) => {
@@ -49,6 +54,7 @@
     panels.forEach((p) => p.classList.toggle('hidden', p.id !== `panel-${name}`));
     if (name === 'overview') loadOverview();
     if (name === 'products') loadProducts();
+    if (name === 'orders') loadOrders();
     if (name === 'blogs') loadBlogs();
     if (name === 'enquiries') loadEnquiries();
     if (name === 'users') loadUsers();
@@ -63,21 +69,40 @@
       const data = await api('/api/admin/stats');
       const s = data.stats;
       document.getElementById('adm-kpi-grid').innerHTML = [
-        { label: 'Gold Products', val: s.products, sub: `${s.featuredProducts} featured` },
-        { label: 'SEO Blogs', val: s.blogs, sub: `${s.publishedBlogs} published` },
-        { label: 'Registered Users', val: s.users, sub: 'Active patrons & admins' },
-        { label: 'Enquiries', val: s.enquiries, sub: `${s.newEnquiries} new awaiting reply` }
+        { label: 'Registered Customers', val: s.customers, sub: `${s.users} total accounts` },
+        { label: 'Customer Orders', val: s.orders, sub: `${s.pendingOrders} pending confirmation` },
+        { label: 'Est. Order Value', val: formatINR(s.orderValue || 0), sub: 'Active non-cancelled orders' },
+        { label: 'Gold Products', val: s.products, sub: `${s.inStockProducts} in stock · ${s.newEnquiries} new enq.` }
       ]
         .map(
           (k) => `
           <div class="card-luxury p-5 bg-ivory-pure">
             <p class="text-[10.5px] uppercase tracking-[0.16em] text-gold-700 font-semibold">${k.label}</p>
-            <p class="font-display text-4xl font-semibold text-maroon-900 mt-1">${k.val}</p>
+            <p class="font-display text-3xl sm:text-4xl font-semibold text-maroon-900 mt-1 break-words">${k.val}</p>
             <p class="text-xs text-ink-soft mt-1">${k.sub}</p>
           </div>
         `
         )
         .join('');
+
+      const recentOrdersEl = document.getElementById('adm-recent-orders');
+      if (recentOrdersEl) {
+        recentOrdersEl.innerHTML = (data.recentOrders || []).length
+          ? data.recentOrders
+              .map(
+                (o) => `
+                <div class="p-3.5 border border-ivory-border rounded-sm flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="font-semibold text-maroon-900 truncate">${escapeHtml(o.order_number)} · ${escapeHtml(o.customer_name)}</p>
+                    <p class="text-xs text-ink-soft truncate">${escapeHtml(o.product_name)} (×${o.quantity}) · ${formatINR(o.total_estimate)}</p>
+                  </div>
+                  <span class="px-2 py-0.5 text-[10px] uppercase tracking-wider font-semibold rounded-sm bg-gold-100 text-maroon-800 shrink-0">${escapeHtml(o.status)}</span>
+                </div>
+              `
+              )
+              .join('')
+          : '<p class="text-xs text-ink-muted">No customer orders recorded yet.</p>';
+      }
 
       document.getElementById('adm-recent-enquiries').innerHTML = data.recentEnquiries.length
         ? data.recentEnquiries
@@ -138,9 +163,14 @@
           </td>
           <td class="px-4 py-3 text-xs">${escapeHtml(CATEGORY_LABELS[p.category] || p.category)}</td>
           <td class="px-4 py-3 text-xs">${escapeHtml(p.purity)}<br/><span class="text-ink-soft">${Number(p.weight_grams).toFixed(1)} g</span></td>
-          <td class="px-4 py-3 font-semibold text-maroon-800">${formatINR(p.price_estimate)}</td>
+          <td class="px-4 py-3">
+            <div class="flex items-center gap-1.5">
+              <input type="number" min="1" data-quick-price="${p.id}" value="${p.price_estimate}" class="w-28 rounded-sm border border-ivory-border bg-white px-2 py-1 text-xs font-semibold text-maroon-800 focus:border-gold-500 focus:outline-none" aria-label="Price estimate for ${escapeHtml(p.name)}" />
+              <button type="button" data-save-price="${p.id}" class="text-[10px] uppercase tracking-wider font-semibold text-gold-800 hover:text-maroon-900 px-1.5 py-1 border border-gold-400/50 rounded-sm">Save</button>
+            </div>
+          </td>
           <td class="px-4 py-3 text-[10.5px] uppercase tracking-wider">
-            <span class="px-2 py-0.5 rounded-sm ${p.in_stock ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}">${p.in_stock ? 'In Stock' : 'Order'}</span>
+            <button type="button" data-toggle-stock="${p.id}" data-next-stock="${p.in_stock ? 0 : 1}" class="px-2.5 py-1 rounded-sm font-semibold transition-colors ${p.in_stock ? 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200' : 'bg-amber-100 text-amber-900 hover:bg-amber-200'}">${p.in_stock ? 'In Stock' : 'Made to Order'}</button>
             ${p.featured ? '<span class="ml-1 px-2 py-0.5 rounded-sm bg-gold-100 text-gold-900">★</span>' : ''}
           </td>
           <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
@@ -152,6 +182,38 @@
       )
       .join('');
 
+    tbody.querySelectorAll('[data-save-price]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = Number(btn.getAttribute('data-save-price'));
+        const input = tbody.querySelector(`[data-quick-price="${id}"]`);
+        try {
+          await api(`/api/admin/products/${id}/quick`, {
+            method: 'PATCH',
+            body: { price_estimate: Number(input.value) }
+          });
+          toast('Product price updated.');
+          loadProducts();
+        } catch (err) {
+          toast(err.message, 'error');
+        }
+      });
+    });
+    tbody.querySelectorAll('[data-toggle-stock]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = Number(btn.getAttribute('data-toggle-stock'));
+        const nextStock = Number(btn.getAttribute('data-next-stock'));
+        try {
+          await api(`/api/admin/products/${id}/quick`, {
+            method: 'PATCH',
+            body: { in_stock: Boolean(nextStock) }
+          });
+          toast('Product stock status updated.');
+          loadProducts();
+        } catch (err) {
+          toast(err.message, 'error');
+        }
+      });
+    });
     tbody.querySelectorAll('[data-edit-prod]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const prod = cachedProducts.find((x) => x.id === Number(btn.getAttribute('data-edit-prod')));
@@ -313,6 +375,174 @@
     });
   }
   document.getElementById('btn-add-product').addEventListener('click', () => openProductForm(null));
+
+  /* ---------------- CUSTOMER ORDERS ---------------- */
+  let cachedOrders = [];
+  async function loadOrders() {
+    const statusFilter = document.getElementById('adm-order-filter').value;
+    const tbody = document.getElementById('adm-orders-tbody');
+    tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-ink-muted">Loading customer orders...</td></tr>';
+    const data = await api(`/api/admin/orders?status=${encodeURIComponent(statusFilter)}`);
+    cachedOrders = data.orders;
+    if (!cachedOrders.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-ink-muted">No customer orders found for this status.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = cachedOrders
+      .map(
+        (o) => `
+        <tr class="hover:bg-ivory/60">
+          <td class="px-4 py-3 whitespace-nowrap">
+            <p class="font-semibold text-maroon-900">${escapeHtml(o.order_number)}</p>
+            <p class="text-[11px] text-ink-soft">${escapeHtml(formatDate(o.created_at))}</p>
+          </td>
+          <td class="px-4 py-3">
+            <p class="font-semibold text-ink">${escapeHtml(o.customer_name)}</p>
+            <p class="text-[11px] text-ink-soft">${escapeHtml(o.customer_email)}</p>
+            ${o.customer_phone ? `<p class="text-[11px] text-ink-soft">${escapeHtml(o.customer_phone)}</p>` : ''}
+          </td>
+          <td class="px-4 py-3">
+            <p class="font-medium text-maroon-900">${escapeHtml(o.product_name)} <span class="text-xs text-ink-soft">×${o.quantity}</span></p>
+            <p class="text-[11px] text-ink-soft">${escapeHtml(o.purity)} · ${Number(o.weight_grams || 0).toFixed(1)} g</p>
+          </td>
+          <td class="px-4 py-3 font-semibold text-maroon-800 whitespace-nowrap">${formatINR(o.total_estimate)}</td>
+          <td class="px-4 py-3">
+            <select data-order-status="${o.id}" class="input-royal !w-auto !py-1.5 !px-2.5 text-xs">
+              <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Pending</option>
+              <option value="confirmed" ${o.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+              <option value="crafting" ${o.status === 'crafting' ? 'selected' : ''}>Crafting</option>
+              <option value="ready" ${o.status === 'ready' ? 'selected' : ''}>Ready for Pickup</option>
+              <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>Delivered</option>
+              <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+            </select>
+          </td>
+          <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
+            <button type="button" data-view-order="${o.id}" class="text-xs font-semibold text-maroon-800 hover:underline">Details</button>
+            <button type="button" data-del-order="${o.id}" class="text-xs font-semibold text-red-700 hover:underline">Delete</button>
+          </td>
+        </tr>
+      `
+      )
+      .join('');
+
+    tbody.querySelectorAll('[data-order-status]').forEach((sel) => {
+      sel.addEventListener('change', async () => {
+        try {
+          await api(`/api/admin/orders/${sel.getAttribute('data-order-status')}`, {
+            method: 'PUT',
+            body: { status: sel.value }
+          });
+          toast('Order status updated.');
+        } catch (err) {
+          toast(err.message, 'error');
+        }
+      });
+    });
+    tbody.querySelectorAll('[data-view-order]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const o = cachedOrders.find((x) => x.id === Number(btn.getAttribute('data-view-order')));
+        if (!o) return;
+        openModal(`
+          <h2 class="font-display text-3xl text-maroon-900 font-semibold mb-1">Order ${escapeHtml(o.order_number)}</h2>
+          <p class="text-xs text-ink-soft mb-4">Placed on ${escapeHtml(formatDate(o.created_at))}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm mb-4 bg-ivory p-4 rounded-sm border border-ivory-border">
+            <div><span class="text-[10px] uppercase tracking-wider text-ink-soft block">Customer</span><strong>${escapeHtml(o.customer_name)}</strong><br/>${escapeHtml(o.customer_email)}<br/>${escapeHtml(o.customer_phone || '—')}</div>
+            <div><span class="text-[10px] uppercase tracking-wider text-ink-soft block">Gold Item</span><strong>${escapeHtml(o.product_name)} ×${o.quantity}</strong><br/>${escapeHtml(o.purity)} · ${Number(o.weight_grams || 0).toFixed(1)} g<br/><strong class="text-maroon-800">${formatINR(o.total_estimate)}</strong></div>
+          </div>
+          <form id="edit-order-form" class="space-y-4">
+            <div><label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Status</label>
+              <select id="eo-status" class="input-royal">
+                <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Pending</option>
+                <option value="confirmed" ${o.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                <option value="crafting" ${o.status === 'crafting' ? 'selected' : ''}>Crafting</option>
+                <option value="ready" ${o.status === 'ready' ? 'selected' : ''}>Ready for Pickup</option>
+                <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>Delivered</option>
+                <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+              </select>
+            </div>
+            <div><label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Shipping / Pickup Address</label><input id="eo-addr" type="text" class="input-royal" value="${escapeHtml(o.shipping_address || '')}" /></div>
+            <div><label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Order Notes</label><textarea id="eo-notes" rows="3" class="input-royal">${escapeHtml(o.notes || '')}</textarea></div>
+            <div class="flex justify-end gap-3 pt-2"><button type="submit" class="btn-maroon">Save Order Changes</button></div>
+          </form>
+        `);
+        document.getElementById('edit-order-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          try {
+            await api(`/api/admin/orders/${o.id}`, {
+              method: 'PUT',
+              body: {
+                status: document.getElementById('eo-status').value,
+                shipping_address: document.getElementById('eo-addr').value.trim(),
+                notes: document.getElementById('eo-notes').value.trim()
+              }
+            });
+            toast('Order updated.');
+            closeModal();
+            loadOrders();
+          } catch (err) {
+            toast(err.message, 'error');
+          }
+        });
+      });
+    });
+    tbody.querySelectorAll('[data-del-order]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Delete this customer order record?')) return;
+        try {
+          await api(`/api/admin/orders/${btn.getAttribute('data-del-order')}`, { method: 'DELETE' });
+          toast('Order deleted.');
+          loadOrders();
+        } catch (err) {
+          toast(err.message, 'error');
+        }
+      });
+    });
+  }
+  document.getElementById('adm-order-filter').addEventListener('change', loadOrders);
+  document.getElementById('btn-add-order').addEventListener('click', async () => {
+    const prods = cachedProducts.length ? cachedProducts : (await api('/api/admin/products')).products;
+    openModal(`
+      <h2 class="font-display text-3xl text-maroon-900 font-semibold mb-4">Record Showroom Order</h2>
+      <form id="new-order-form" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Customer Name *</label><input id="no-name" type="text" required class="input-royal" /></div>
+          <div><label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Email *</label><input id="no-email" type="email" required class="input-royal" /></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Phone</label><input id="no-phone" type="tel" class="input-royal" /></div>
+          <div><label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Quantity</label><input id="no-qty" type="number" min="1" value="1" class="input-royal" /></div>
+        </div>
+        <div><label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Gold Product *</label>
+          <select id="no-prod" class="input-royal">${prods.map((pr) => `<option value="${pr.id}">${escapeHtml(pr.name)} — ${formatINR(pr.price_estimate)}</option>`).join('')}</select>
+        </div>
+        <div><label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Delivery / Pickup Address</label><input id="no-addr" type="text" class="input-royal" /></div>
+        <div><label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Notes</label><textarea id="no-notes" rows="2" class="input-royal"></textarea></div>
+        <div class="flex justify-end gap-3 pt-2"><button type="submit" class="btn-gold">Save Order</button></div>
+      </form>
+    `);
+    document.getElementById('new-order-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await api('/api/admin/orders', {
+          method: 'POST',
+          body: {
+            customer_name: document.getElementById('no-name').value.trim(),
+            customer_email: document.getElementById('no-email').value.trim(),
+            customer_phone: document.getElementById('no-phone').value.trim(),
+            quantity: Number(document.getElementById('no-qty').value) || 1,
+            product_id: Number(document.getElementById('no-prod').value),
+            shipping_address: document.getElementById('no-addr').value.trim(),
+            notes: document.getElementById('no-notes').value.trim()
+          }
+        });
+        toast('Customer order recorded.');
+        closeModal();
+        loadOrders();
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    });
+  });
 
   /* ---------------- BLOGS ---------------- */
   let cachedBlogs = [];
@@ -515,11 +745,13 @@
   }
   document.getElementById('adm-enq-filter').addEventListener('change', loadEnquiries);
 
-  /* ---------------- USERS ---------------- */
+  /* ---------------- USERS / CUSTOMERS ---------------- */
+  let cachedUsers = [];
   async function loadUsers() {
     const tbody = document.getElementById('adm-users-tbody');
     const data = await api('/api/admin/users');
-    tbody.innerHTML = data.users
+    cachedUsers = data.users;
+    tbody.innerHTML = cachedUsers
       .map(
         (u) => `
         <tr class="hover:bg-ivory/60">
@@ -529,20 +761,68 @@
           </td>
           <td class="px-4 py-3 text-xs">${escapeHtml(u.phone || '—')}</td>
           <td class="px-4 py-3">
-            <span class="px-2 py-0.5 text-[10px] uppercase tracking-wider font-semibold rounded-sm ${u.role === 'admin' ? 'bg-maroon-800 text-gold-200' : 'bg-ivory-warm text-ink-muted'}">${escapeHtml(u.role)}</span>
+            <span class="px-2 py-0.5 text-[10px] uppercase tracking-wider font-semibold rounded-sm ${u.role === 'admin' ? 'bg-maroon-800 text-gold-200' : 'bg-ivory-warm text-ink-muted'}">${escapeHtml(u.role === 'admin' ? 'Admin' : 'Customer')}</span>
           </td>
-          <td class="px-4 py-3 text-xs">${u.enquiry_count || 0}</td>
+          <td class="px-4 py-3 text-xs">${u.order_count || 0} orders / ${u.enquiry_count || 0} enq.</td>
           <td class="px-4 py-3 text-xs">${u.is_active ? '<span class="text-emerald-800 font-semibold">Active</span>' : '<span class="text-red-800 font-semibold">Disabled</span>'}</td>
           <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
+            <button type="button" data-edit-user="${u.id}" class="text-xs font-semibold text-gold-800 hover:underline">Edit</button>
             ${u.id !== user.id
               ? `<button type="button" data-toggle-user="${u.id}" data-next="${u.is_active ? 0 : 1}" class="text-xs font-semibold text-maroon-800 hover:underline">${u.is_active ? 'Disable' : 'Enable'}</button>
                  <button type="button" data-del-user="${u.id}" class="text-xs font-semibold text-red-700 hover:underline">Delete</button>`
-              : '<span class="text-[11px] text-ink-soft">Current Admin</span>'}
+              : '<span class="text-[11px] text-ink-soft">(You)</span>'}
           </td>
         </tr>
       `
       )
       .join('');
+
+    tbody.querySelectorAll('[data-edit-user]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const u = cachedUsers.find((x) => x.id === Number(btn.getAttribute('data-edit-user')));
+        if (!u) return;
+        const isSelf = u.id === user.id;
+        openModal(`
+          <h2 class="font-display text-3xl text-maroon-900 font-semibold mb-4">Manage Customer Information</h2>
+          <form id="edit-user-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Full Name *</label><input id="eu-name" type="text" required class="input-royal" value="${escapeHtml(u.name)}" /></div>
+              <div><label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Phone</label><input id="eu-phone" type="tel" class="input-royal" value="${escapeHtml(u.phone || '')}" /></div>
+            </div>
+            <div><label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Email *</label><input id="eu-email" type="email" required class="input-royal" value="${escapeHtml(u.email)}" /></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Role</label>
+                <select id="eu-role" class="input-royal" ${isSelf ? 'disabled' : ''}>
+                  <option value="user" ${u.role === 'user' ? 'selected' : ''}>Customer</option>
+                  <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+                </select>
+              </div>
+              <div><label class="block text-xs font-semibold uppercase tracking-wider text-maroon-900 mb-1">Reset Password (optional)</label><input id="eu-pass" type="password" minlength="6" placeholder="Leave blank to keep" class="input-royal" /></div>
+            </div>
+            <div class="flex justify-end gap-3 pt-2"><button type="submit" class="btn-maroon">Save Customer Details</button></div>
+          </form>
+        `);
+        document.getElementById('edit-user-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const body = {
+            name: document.getElementById('eu-name').value.trim(),
+            email: document.getElementById('eu-email').value.trim(),
+            phone: document.getElementById('eu-phone').value.trim(),
+            role: isSelf ? u.role : document.getElementById('eu-role').value
+          };
+          const newPw = document.getElementById('eu-pass').value;
+          if (newPw) body.password = newPw;
+          try {
+            await api(`/api/admin/users/${u.id}`, { method: 'PUT', body });
+            toast('Customer information updated.');
+            closeModal();
+            loadUsers();
+          } catch (err) {
+            toast(err.message, 'error');
+          }
+        });
+      });
+    });
 
     tbody.querySelectorAll('[data-toggle-user]').forEach((btn) => {
       btn.addEventListener('click', async () => {
@@ -639,6 +919,29 @@
         }
       });
       toast('Gold rates and showroom settings saved.');
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  });
+
+  // Change Admin Password (bcrypt hashed on server, invalidates other sessions)
+  document.getElementById('adm-password-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const cur = document.getElementById('pw-current').value;
+    const next = document.getElementById('pw-new').value;
+    const confirmPw = document.getElementById('pw-confirm').value;
+    if (next !== confirmPw) {
+      toast('New password and confirmation do not match.', 'error');
+      return;
+    }
+    try {
+      const res = await api('/api/auth/change-password', {
+        method: 'POST',
+        body: { current_password: cur, new_password: next }
+      });
+      toast(res.message);
+      tempBanner?.classList.add('hidden');
+      e.target.reset();
     } catch (err) {
       toast(err.message, 'error');
     }

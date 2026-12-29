@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <!--SEO_META-->
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased text-gold-50" style="background: radial-gradient(circle at 50% 18%, rgba(200, 155, 60, 0.16) 0%, rgba(18, 15, 11, 1) 48%, rgba(8, 7, 5, 1) 100%);">
+
+  <!-- Minimal Luxury Top Bar -->
+  <header class="border-b border-gold-500/20 bg-black/50 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="/" class="inline-flex items-center gap-2.5 group">
+        <img src="/assets/logo-mark.svg" alt="SaiSwarna Jewellers" class="w-9 h-9 transition-transform duration-300 group-hover:scale-105" width="36" height="36" />
+        <div class="leading-none">
+          <span class="font-display text-xl text-gold-gradient font-semibold tracking-wider">SaiSwarna</span>
+          <span class="block text-[8.5px] uppercase tracking-[0.34em] text-gold-300/75">Jewellers</span>
+        </div>
+      </a>
+      <a href="/" class="text-[11px] uppercase tracking-[0.18em] text-gold-200/80 hover:text-gold-100 transition-colors">← Back to Showroom</a>
+    </div>
+  </header>
+
+  <!-- Centered Gold & Black Vault Sign-In Card -->
+  <main class="flex-1 flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md relative">
+      <!-- Outer subtle gold frame glow -->
+      <div class="absolute -inset-px rounded-sm bg-gradient-to-b from-gold-400/50 via-gold-600/20 to-gold-400/40 pointer-events-none"></div>
+      <div class="relative rounded-sm bg-[#120F0B]/95 backdrop-blur-xl p-8 sm:p-10 shadow-2xl border border-gold-500/25">
+        <div class="text-center mb-8">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-black border border-gold-400/60 shadow-gold mb-4">
+            <img src="/assets/logo-mark.svg" alt="SaiSwarna Admin Vault Emblem" class="w-11 h-11" width="44" height="44" />
+          </div>
+          <p class="text-[10.5px] uppercase tracking-[0.3em] text-gold-400 font-semibold">Authorized Access Only</p>
+          <h1 class="font-display text-4xl font-semibold text-gold-gradient mt-1.5">Admin Sign In</h1>
+          <p class="text-xs text-gold-100/60 mt-1.5">SaiSwarna Jewellers Management Console</p>
+        </div>
+
+        <div id="adm-login-error" class="hidden mb-5 rounded-sm border border-red-500/50 bg-red-950/70 px-4 py-3 text-xs text-red-100 leading-relaxed"></div>
+        <div id="adm-login-success" class="hidden mb-5 rounded-sm border border-emerald-500/50 bg-emerald-950/70 px-4 py-3 text-xs text-emerald-100"></div>
+
+        <form id="adm-login-form" class="space-y-5" novalidate>
+          <div>
+            <label for="adm-email" class="block text-[10.5px] uppercase tracking-[0.2em] text-gold-300 font-semibold mb-1.5">Administrator Email</label>
+            <input
+              id="adm-email"
+              name="email"
+              type="email"
+              required
+              autocomplete="username"
+              placeholder="admin@yourdomain.com"
+              class="w-full rounded-sm border border-gold-500/35 bg-black/70 px-4 py-3 text-sm text-gold-50 placeholder:text-gold-200/30 focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-400/25 transition-all"
+            />
+          </div>
+
+          <div>
+            <label for="adm-password" class="block text-[10.5px] uppercase tracking-[0.2em] text-gold-300 font-semibold mb-1.5">Password</label>
+            <div class="relative">
+              <input
+                id="adm-password"
+                name="password"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="Enter administrator password"
+                class="w-full rounded-sm border border-gold-500/35 bg-black/70 px-4 py-3 pr-16 text-sm text-gold-50 placeholder:text-gold-200/30 focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-400/25 transition-all"
+              />
+              <button
+                type="button"
+                id="adm-toggle-pw"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] uppercase tracking-[0.14em] text-gold-300/75 hover:text-gold-200 font-semibold px-1.5 py-1"
+              >Show</button>
+            </div>
+          </div>
+
+          <button type="submit" id="adm-login-submit" class="btn-gold gold-shimmer w-full !py-3.5 !text-xs font-bold tracking-[0.22em]">
+            Sign In to Dashboard
+          </button>
+        </form>
+
+        <div class="mt-7 pt-5 border-t border-gold-500/20 flex items-center justify-between text-[11px] text-gold-200/60">
+          <span>🔒 bcrypt &amp; Session Protected</span>
+          <a href="/login" class="hover:text-gold-200 underline underline-offset-4">Customer Login</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-t border-gold-500/15 bg-black/50 py-4 text-center text-[11px] text-gold-200/50">
+    &copy; <span id="adm-yr">2026</span> SaiSwarna Jewellers · Internal Administration Portal
+  </footer>
+
+  <script>
+    document.getElementById('adm-yr').textContent = new Date().getFullYear();
+
+    const errBox = document.getElementById('adm-login-error');
+    const okBox = document.getElementById('adm-login-success');
+    const pwInput = document.getElementById('adm-password');
+    const toggleBtn = document.getElementById('adm-toggle-pw');
+    const submitBtn = document.getElementById('adm-login-submit');
+
+    function showError(msg) {
+      okBox.classList.add('hidden');
+      errBox.textContent = msg;
+      errBox.classList.remove('hidden');
+    }
+
+    // Display message when redirected from /admin as a non-admin user
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('error') === 'unauthorized') {
+      showError('Access denied. The account you are signed into does not have administrator privileges. Please sign in with an authorized admin account.');
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      const showing = pwInput.type === 'text';
+      pwInput.type = showing ? 'password' : 'text';
+      toggleBtn.textContent = showing ? 'Show' : 'Hide';
+    });
+
+    document.getElementById('adm-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errBox.classList.add('hidden');
+      const email = document.getElementById('adm-email').value.trim();
+      const password = pwInput.value;
+
+      if (!email || !password) {
+        showError('Please enter both your administrator email and password.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Verifying Credentials...';
+
+      try {
+        const res = await fetch('/api/auth/admin/login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || 'Authentication failed. Please check your credentials.');
+        }
+        okBox.textContent = `Welcome, ${data.user.name}. Redirecting to Admin Dashboard...`;
+        okBox.classList.remove('hidden');
+        setTimeout(() => {
+          window.location.href = '/admin';
+        }, 350);
+      } catch (err) {
+        showError(err.message);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign In to Dashboard';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -291,14 +291,35 @@ router.get('/account', (req, res) => {
   res.send(html);
 });
 
+router.get('/admin/login', (req, res) => {
+  // If already signed in as admin, go straight to dashboard
+  if (req.user && req.user.role === 'admin') {
+    return res.redirect(302, '/admin');
+  }
+  const html = renderHtmlWithSeo('admin-login.html', req, {
+    canonicalPath: '/admin/login',
+    title: 'Admin Sign In | SaiSwarna Jewellers',
+    description: 'Authorized administrator sign-in portal for SaiSwarna Jewellers.',
+    robots: 'noindex, nofollow'
+  });
+  return res.send(html);
+});
+
 router.get('/admin', (req, res) => {
+  // Strict server-side route protection: customers & guests are redirected to /admin/login
+  if (!req.user) {
+    return res.redirect(302, '/admin/login');
+  }
+  if (req.user.role !== 'admin') {
+    return res.redirect(302, '/admin/login?error=unauthorized');
+  }
   const html = renderHtmlWithSeo('admin.html', req, {
     canonicalPath: '/admin',
     title: 'Admin Dashboard | SaiSwarna Jewellers',
     description: 'Administrative console for SaiSwarna Jewellers.',
     robots: 'noindex, nofollow'
   });
-  res.send(html);
+  return res.send(html);
 });
 
 // Legal & Compliance Pages

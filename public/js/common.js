@@ -308,6 +308,7 @@ window.SaiSwarna = (() => {
               <button type="button" id="ss-open-cookie-prefs" class="underline underline-offset-4 hover:text-gold-200 transition-colors">Cookie Preferences</button>
               <a href="/sitemap.xml" class="hover:text-gold-200 transition-colors">Sitemap</a>
               <a href="/login" class="hover:text-gold-200 transition-colors">Customer Login</a>
+              <a href="/admin/login" class="inline-flex items-center gap-1 rounded-sm border border-gold-400/40 bg-maroon-950/60 px-2.5 py-1 text-[11px] text-gold-200 hover:bg-gold-500/20 hover:text-gold-100 transition-colors">Admin Login</a>
             </div>
           </div>
         </div>

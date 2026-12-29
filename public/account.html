@@ -46,13 +46,19 @@
           </form>
         </div>
 
-        <!-- Enquiry History -->
-        <div class="lg:col-span-7 card-luxury p-6 bg-ivory-pure">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="font-display text-2xl text-maroon-900 font-semibold">My Gold Enquiries</h2>
-            <button type="button" id="acc-new-enq" class="text-xs uppercase tracking-[0.14em] font-semibold text-gold-700 hover:text-maroon-800">+ New Enquiry</button>
+        <!-- Orders & Enquiry History -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="card-luxury p-6 bg-ivory-pure">
+            <h2 class="font-display text-2xl text-maroon-900 font-semibold mb-4">My Gold Orders</h2>
+            <div id="acc-orders-list" class="space-y-3 text-sm"></div>
           </div>
-          <div id="acc-enquiries-list" class="space-y-3 text-sm"></div>
+          <div class="card-luxury p-6 bg-ivory-pure">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-display text-2xl text-maroon-900 font-semibold">My Gold Enquiries</h2>
+              <button type="button" id="acc-new-enq" class="text-xs uppercase tracking-[0.14em] font-semibold text-gold-700 hover:text-maroon-800">+ New Enquiry</button>
+            </div>
+            <div id="acc-enquiries-list" class="space-y-3 text-sm"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -95,6 +101,38 @@
           toast(err.message, 'error');
         }
       });
+
+      const ordersEl = document.getElementById('acc-orders-list');
+      try {
+        const { orders } = await api('/api/orders/my');
+        if (!orders.length) {
+          ordersEl.innerHTML = '<p class="text-xs text-ink-muted py-4 text-center">No gold orders placed yet.</p>';
+        } else {
+          const orderStyle = {
+            pending: 'bg-amber-100 text-amber-900',
+            confirmed: 'bg-blue-100 text-blue-900',
+            crafting: 'bg-purple-100 text-purple-900',
+            ready: 'bg-teal-100 text-teal-900',
+            delivered: 'bg-emerald-100 text-emerald-900',
+            cancelled: 'bg-stone-200 text-stone-700'
+          };
+          ordersEl.innerHTML = orders
+            .map(
+              (o) => `
+              <div class="p-4 border border-ivory-border rounded-sm bg-ivory/60 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <strong class="text-maroon-900 text-sm">${escapeHtml(o.order_number)} · ${escapeHtml(o.product_name)} (×${o.quantity})</strong>
+                  <p class="text-xs text-ink-muted">${escapeHtml(o.purity)} · ${Number(o.weight_grams || 0).toFixed(1)} g · Est. ${SaiSwarna.formatINR(o.total_estimate)} · ${escapeHtml(formatDate(o.created_at))}</p>
+                </div>
+                <span class="px-2 py-0.5 text-[10px] uppercase tracking-wider font-semibold rounded-sm ${orderStyle[o.status] || 'bg-stone-100'}">${escapeHtml(o.status)}</span>
+              </div>
+            `
+            )
+            .join('');
+        }
+      } catch (err) {
+        ordersEl.innerHTML = `<p class="text-xs text-red-800">${escapeHtml(err.message)}</p>`;
+      }
 
       const listEl = document.getElementById('acc-enquiries-list');
       try {
